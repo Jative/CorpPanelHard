@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Пропуска</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Пропуска</h2>
+    {% set message = "Просмотр пропусков: security_officer имеет доступ к данным пропусков для контроля сотрудников и проверки их действительности." %}
+    {% include '_teacher_banner.html' %}
+    <table class="table table-bordered table-sm">
+        <thead><tr>
+            <th>ID</th><th>Сотрудник</th><th>Дата выдачи</th><th>Действителен</th>
+        </tr></thead>
+        <tbody>
+        {% for b in badges %}
+                <tr>
+                        <td>{{ b[0] }}</td>
+                        <td>{{ b[1] }}</td>
+                        <td>{{ b[2] }}</td>
+                        <td>{{ 'Да' if b[3] else 'Нет' }}</td>
+                        <td>
+                                            <form method="post" action="{{ url_for('badges_toggle', badge_id=b[0]) }}" style="display:inline">
+                                                {% if b[3] %}
+                                                <button class="btn btn-sm btn-warning" type="submit">Деактивировать</button>
+                                                {% else %}
+                                                <button class="btn btn-sm btn-success" type="submit">Активировать</button>
+                                                {% endif %}
+                                            </form>
+                                            <form method="post" action="{{ url_for('badges_delete', badge_id=b[0]) }}" style="display:inline" onsubmit="return confirm('Удалить пропуск?');">
+                                                <button class="btn btn-sm btn-danger" type="submit">Удалить</button>
+                                            </form>
+                        </td>
+                </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary mt-3">Назад</a>
+</div>
+</body>
+</html>

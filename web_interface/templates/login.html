@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-center">
+<div class="login-box">
+    <h2>Вход в систему</h2>
+    {% set message = "Страница входа: используйте демонстрационные логины из инструкции. Логины генерируются из ФИО при запуске скрипта create_personnel_roles.sql." %}
+    {% include '_teacher_banner.html' %}
+    <form method="post">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="info-banner">
+                            {% for m in messages %}
+                                <div>{{ m }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                <div class="mb-3">
+            <label for="username" class="form-label">Имя пользователя</label>
+            <input type="text" class="form-control" id="username" name="username" required autocomplete="username">
+        <div class="form-text">Логин обычно в формате lower_case_name (например: gleb_titov) для записей из personnel.</div>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Пароль</label>
+            <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary w-100" style="margin-top:1rem;">Войти</button>
+    </form>
+</div>
+</body>
+</html>

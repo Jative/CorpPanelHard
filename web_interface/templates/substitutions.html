@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Замещения</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+ </head>
+<body>
+<div class="container mt-5">
+    <h2>Активные замещения</h2>
+  {% set message = "Страница замещений: HR может добавлять и завершать замещения. Новые замещения появляются в списке, End помечает их завершёнными." %}
+  {% include '_teacher_banner.html' %}
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="info-banner">
+          {% for m in messages %}
+            <div>{{ m }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    <table class="table table-bordered table-sm">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Сотрудник</th>
+          <th>Основной отдел</th>
+          <th>Доп. отдел</th>
+          <th>Тип</th>
+          <th>Начало</th>
+          <th>Окончание</th>
+          <th>Заметки</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in substitutions %}
+        <tr>
+          <td>{{ s[0] }}</td>
+          <td>{{ s[2] }}</td>
+          <td>{{ s[3] }}</td>
+          <td>{{ s[4] }}</td>
+          <td>{{ s[5] }}</td>
+          <td>{{ s[6] }}</td>
+          <td>{{ s[7] }}</td>
+          <td>{{ s[9] }}</td>
+          <td>
+            <form method="post" action="{{ url_for('substitutions_end', sub_id=s[0]) }}" onsubmit="return confirm('Завершить это замещение?');">
+              <button type="submit" class="btn btn-danger btn-sm">Завершить</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2 class="mt-4">Добавить замещение</h2>
+    <form method="post" action="{{ url_for('substitutions_add') }}" class="mb-4">
+      <div class="row g-2 align-items-end">
+        <div class="col-3">
+          <label class="form-label">Сотрудник</label>
+          <select name="personnel_id" class="form-select" required>
+            <option value="">-- выберите --</option>
+            {% for p in personnel %}
+            <option value="{{ p[0] }}">{{ p[1] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-3">
+          <label class="form-label">Доп. отдел</label>
+          <select name="additional_division_id" class="form-select" required>
+            <option value="">-- выберите --</option>
+            {% for d in divisions %}
+            <option value="{{ d[0] }}">{{ d[1] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-2">
+          <label class="form-label">Тип</label>
+          <select name="sub_type" class="form-select">
+            <option value="temporary">temporary</option>
+            <option value="permanent">permanent</option>
+            <option value="concurrent">concurrent</option>
+          </select>
+        </div>
+        <div class="col-2">
+          <label class="form-label">Начало</label>
+          <input name="start_date" type="date" class="form-control">
+        </div>
+        <div class="col-2 text-end">
+          <button type="submit" class="btn btn-success">Добавить</button>
+        </div>
+      </div>
+    </form>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary mt-3">Назад</a>
+</div>
+</body>
+</html>

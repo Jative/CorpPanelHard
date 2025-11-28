@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Доступ к файлам</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Проверка доступа к файлам</h2>
+    {% set message = "По заданию роль security_officer не должна иметь доступ к внутренним конфиденциальным файлам. На этой странице демонстрируется ожидаемое поведение — пустой список или сообщение об отсутствии доступа." %}
+    {% include '_teacher_banner.html' %}
+    {% if docs and docs|length > 0 %}
+    <p>Найдены документы:</p>
+    <table class="table table-bordered table-sm">
+        <thead><tr>
+            <th>ID</th><th>Название</th><th>Автор</th><th>Дата</th><th>Уровень</th>
+        </tr></thead>
+        <tbody>
+        {% for doc in docs %}
+        <tr>
+            <td>{{ doc[0] }}</td><td>{{ doc[1] }}</td><td>{{ doc[3] }}</td><td>{{ doc[4] }}</td><td>{{ doc[5] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p><strong>Нет доступа к файлам или список пуст.</strong></p>
+    {% endif %}
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary mt-3">Назад</a>
+</div>
+</body>
+</html>

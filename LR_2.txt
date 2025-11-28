@@ -1,0 +1,312 @@
+///ЛАБОРАТОРНАЯ РАБОТА №2///
+
+Реализация RLS, аудит безопасности, маскировка и щифрование данных.
+Для данной лабораторной, студентам понадобиться ознакомиться с документацией выбранных ранее СУБД. Большинство задач решается примерами из документации, в ином случае допускается поиск информации из открытых источников.
+Представленные в заданиях списки действий является примерами и каждый из них студентам необходимо модифицировать под свою БД, в зависимости от выбранной специфики работы организации, для которой разворачивается СУБД\настраивается политика безопасности. Обязательным является только реализация задания в целом, с последующим обоснованием принятых решений.
+Примеры функций для реализации заданий в конце файла.
+
+*Задание I: Настройка парольной политики.
+
+Первым этапом защиты любой системы является настройка парольной защиты, для усложнения доступа нарушителям к данным внутри системы. Чаще всего, парольная политика, и всё что с ней связано, регулируется снаружи СУБД, но в данной работе мы затрагиваем саму необходимость такой настройки и реализовывать её будем внутри БД. Необходимые параметры для парольной политики студентам необходимо выбрать самим и обосновать их.
+
+Список действий:
+	1. Создать функцию для проверки на соответствие парольной политике.
+		1.1. Возможно, создание поля в таблице сотрудников для отслеживания статуса пароля на соответствие политике.
+	2. Создать таблицу для хранения истории паролей и функцию для её проверки.
+	3. Создать функцию смены пароля с проверкой на соответствие политике.
+	4. Создать триггер и функцию для принудительной смены пароля при входе пользователя, если он не соответствует политике.
+	5. Создать представление для мониторинга истории паролей, доступ к которому имеет только отдел безопасности.
+
+*Задание II: Настройка автоматического определения прав доступа к документам на основе отдела.
+
+Для ограничения доступа сотрудников к документам не предназначенных для них, необходимо ограничить круг доступа и таким образом снизить риски утечки информации. В данном случае, воспользуемся механизмом политики безопасности на уроне строк RLS.
+
+Список действий:
+	1. Проанализировать имеющиеся таблицы, выбрать ключевые из них для реализации механизма (в нашем случае, таблица содержащая данные о созданных документах\сами созданные документы\пути к документам).
+	2. Если ранее этого не было сделано, внести изменения в таблицу, добавив поле, которое будет ссылаться на id отдела сотрудника создавшего документ. Поле должно заполняться автоматически и быть обязательным для заполнения, настроить отказ в создании записис в таблице в случаях, когда автоматического заполнения не произошло. 
+	3. Создать функцию сопоставления отдела с текущим пользователем (Допускается использование иных вариаций поиска и подстановки id отдела для активного пользователя, во всех случаях необходимо будет подтвердить выбор того или иного способа). И триггер для автоматического заполнения поля отдела при создании записи для документа. 
+	4. Включить RLS для выбранных ранее таблиц.
+	5. Настроить политики: (Под общими документами подразумеваются документы с пометкой public)
+		5.1. Политика для сотрудник: Просмотр документов своего отдела и общих документов, редактирование только созданных пользователем документов
+		5.2. Политика для начальника отдела: Просмотр и редактирование документов своего отдела(просмотр общих документов)
+		5.3. Политика по умолчанию: Запрет всего, что не разрешается другими политиками.
+	(Настройте свои варианты политик в зависимости от идеи заложенной в вашу БД)
+
+*Задание III: Криптографическая защита и маскировка ПДн.
+
+Защита ПДн является одной из важнейщих задач при работе с данными, полученными как от сотрудников, так и от других пользователей, в зависимости от специфики работы организации. Для этих целей используется криптографическая защита и маскирование данных в таблицах с последущей настройкой представлений для различных ролей (должностей) различных личностей, имеющих доступ к данным из таблицы.
+Для выполнения задания, скорее всего, потребуется установка модулей\расширений (пример: pgcrypto)
+	Уточнение: Ключи шифрования в рабочей системе очень важно хранить в отдельном месте, по типу HMS\KMS, для данной ЛР, мы допускаем хранение ключей в таблице самой БД с запретом доступа к ней всем пользователям и использование статических ключей.
+
+Список действий:
+	1. Проанализировать данные имеющихся таблиц, выбрать те из них, которые могут относиться к чувствительным (ПДн, конфиденциальные данные\документы) для дальнейшего применения к ним механизмов (Пример: все не публичные документы, личные (не рабочие телефоны), e-mail)
+	2. Установить расширения для криптографии.
+	3. Создать таблицу для хранения ключей и функцию возвращения ключей при представлении.
+	4. Создать функции для расшифровки данных в зависимости от роли\отдела пользователя.
+	5. Изменить столбцы таблиц для хранения зашифрованных данных, вместо открытых.
+	6. Реализовать маскировку данных сотрудников с помощью функций (Пример: HR должен видеть личные номера сотрудников и личный e-mail, Отдел безопасности видеть личный e-mail, но не видеть личный номер телефона, начальник отдела личный номер телефона, но не личный e-mail. Остальные сотрудники, в идеале, видеть не маскированными только свои данные).
+	7.  Создать необходимые представления для обеспечения доступа к зашифрованным и\или маскированным данным для различных ролей.
+	(Доп.)7. Настроить хэширование паролей пользователей.
+
+*Задание IV: Система аудита (логирования) действий пользователя.
+
+Любые модификации в системе, должны быть отслежены, для понимания причины возникновения инцидента.
+
+Список действий: 
+	1. Создать таблицу для журнала аудита, в ней обязательно должно отображаться кто, что, когда модифицировал на выбранной таблице. А так же данные старой и новой записи.
+	2. Создать функцию для отслеживания и записис в журнал аудита, как минимум, действий INSERT, UPDATE и DELETE
+	3. Создать триггер для выбранной таблицы.
+	(Допускается реализация любых других дейсвтий для логирования, с обоснованием почему был выбран иной вариант)
+
+*Дополнительное задание: Реализация системы замещения и совместительства
+
+Иногда, один пользователь может иметь нескольких должностей по тем или иным причинам, что так же необходимо учитывать. Создавать отдельного пользователя для каждой должности не всегда является разумным решением. Так что, необходимо представить возможность, для присвоения одному пользователя статуса нахождения сразу в нескольких отделах.
+
+Список действий: 
+	1. Создать таблицу замещения сотрудников.
+	2. Обновить RLS политику для поддержания совмещения.
+	3. Создать функцию для поддержки совмещения должностей.
+
+
+Примеры выполнения заданий:
+
+///I:///
+
+(Таблица истории паролей)
+CREATE TABLE password_history (
+    history_id SERIAL PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    password_hash TEXT NOT NULL,
+    changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    changed_by VARCHAR(100) DEFAULT CURRENT_USER
+);
+
+(Функция проверки парольной политики)
+CREATE OR REPLACE FUNCTION check_password_policy(password TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    **Минимальная длина**
+    IF length(password) <  THEN
+        RAISE EXCEPTION ' ';
+    END IF;
+
+    **Должен содержать**
+    IF password !~ '\d' THEN
+        RAISE EXCEPTION ' ';
+    END IF;
+
+    **Должен содержать**
+    IF password !~ '[A-Z]' THEN
+        RAISE EXCEPTION ' ';
+    END IF;
+
+    **Должен содержать**
+    IF password !~ '[a-z]' THEN
+        RAISE EXCEPTION ' ';
+    END IF;
+
+    **Должен содержать**
+    IF password !~ '[!@#$%^&*()_+\-=\[\]{};'':"\\|,.<>\/?]' THEN
+        RAISE EXCEPTION ' ';
+    END IF;
+
+    RETURN true;
+END;
+$$;
+
+(Представление для истории паролей)
+CREATE VIEW v_password_policy_status AS
+SELECT 
+    usename as username,
+    passwd is not null as has_password,
+    (SELECT COUNT(*) FROM password_history ph WHERE ph.username = usename) as history_count,
+    (SELECT MAX(changed_at) FROM password_history ph WHERE ph.username = usename) as last_changed
+FROM pg_shadow
+WHERE usename IN (SELECT username FROM system_users);
+
+GRANT SELECT ON v_password_policy_status TO hr_manager, security_officer;
+
+///II:///
+
+(Функция определение отдела сотрудника)
+CREATE OR REPLACE FUNCTION current_user_department()
+RETURNS INTEGER
+LANGUAGE plpgsql
+STABLE
+AS $$
+DECLARE
+    user_department_id INTEGER;
+    current_username VARCHAR := current_user;
+BEGIN
+    SELECT e.department_id INTO user_department_id
+    FROM employees e
+    JOIN system_users su ON e.employee_id = su.employee_id
+    WHERE su.username = current_username;
+    
+    RETURN user_department_id;
+END;
+$$;
+
+(RLS для таблицы)
+ALTER TABLE confidential_documents ENABLE ROW LEVEL SECURITY;
+
+(Политики)
+CREATE POLICY department_based_policy ON confidential_documents
+    FOR ALL TO PUBLIC
+    USING (owner_department_id = get_current_user_department());
+
+CREATE POLICY default_deny_all_policy ON confidential_documents
+    FOR ALL TO PUBLIC
+    USING (false);
+
+///III:///
+
+(Шифрование)
+CREATE TABLE encryption_keys (
+    key_id SERIAL PRIMARY KEY,
+    key_name VARCHAR(100) UNIQUE NOT NULL,
+    key_version INTEGER DEFAULT 1,
+    key_type VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by VARCHAR(100) DEFAULT CURRENT_USER,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE OR REPLACE FUNCTION encryption_key(key_type VARCHAR)
+RETURNS TEXT
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+AS $$
+BEGIN
+    CASE key_type
+        WHEN 'email' THEN RETURN ' ';
+        WHEN 'phone' THEN RETURN ' ';
+        WHEN 'document' THEN RETURN ' ';
+        ELSE RETURN ' ';
+    END CASE;
+END;
+$$;
+
+UPDATE employees 
+SET 
+    personal_email_e = pgp_sym_encrypt(
+        personal_email, 
+        encryption_key('email'),
+        'cipher-algo=aes256'
+    ),
+    personal_phone_number_e = pgp_sym_encrypt(
+        phone_number, 
+        encryption_key('phone'),
+        'cipher-algo=aes256'
+    );
+
+CREATE OR REPLACE FUNCTION decrypt_email(encrypted_data BYTEA)
+RETURNS TEXT
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+AS $$
+BEGIN
+    IF NOT pg_has_role(current_user, 'hr_manager', 'MEMBER') AND
+       NOT pg_has_role(current_user, 'security_officer', 'MEMBER') THEN
+        RAISE EXCEPTION ' ', current_user;
+    END IF;
+    
+    RETURN pgp_sym_d(encrypted_data, encryption_key('email'));
+END;
+$$;
+
+(Маскировка)
+CREATE OR REPLACE FUNCTION mask_email(email_text TEXT)
+RETURNS TEXT
+LANGUAGE plpgsql
+STABLE
+AS $$
+DECLARE
+    parts TEXT[];
+BEGIN
+    IF email_text IS NULL THEN RETURN NULL; END IF;
+    
+    parts := string_to_array(email_text, '@');
+    IF array_length(parts, 1) = 2 THEN
+        RETURN substring(parts[1] FROM 1 FOR 1) || '***@' || parts[2];
+    END IF;
+    
+    RETURN '***@***';
+END;
+$$;
+
+CREATE VIEW v_hr_access AS
+SELECT 
+    employee_id,
+    full_name,
+    d.department_name,
+    position,
+    hire_date,
+    decrypt_email(personal_email_e) AS personal_email,
+    apply_data_masking(phone_number_e, 'phone') AS phone_number
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id;
+
+GRANT SELECT ON v_hr_full_access TO hr_manager;
+
+CREATE VIEW v_public_masked AS
+SELECT 
+    employee_id,
+    full_name,
+    d.department_name,
+    position,
+    apply_data_masking(personal_email_e, 'email') AS contact_email,
+    apply_data_masking(personal_phone_number_e, 'phone') AS contact_phone
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id;
+
+GRANT SELECT ON v_public_masked TO department_employee;
+
+///IV:///
+
+CREATE TABLE security_audit_log (
+    log_id SERIAL PRIMARY KEY,
+    event_time TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    database_user VARCHAR(100) NOT NULL,
+    user_department_id INTEGER,
+    table_name VARCHAR(100) NOT NULL,
+    action VARCHAR(10) NOT NULL,
+    record_id INTEGER,
+    old_data JSONB,
+    new_data JSONB,
+    client_address INET
+);
+
+(Индексы для поиска)
+CREATE INDEX idx_audit_time_user ON security_audit_log(event_time, database_user);
+CREATE INDEX idx_audit_record ON security_audit_log(table_name, record_id);
+
+(Функция записи)
+CREATE OR REPLACE FUNCTION audit_changes()
+    RETURNS TRIGGER
+    LANGUAGE plpgsql
+AS $function$
+DECLARE
+    user_dept_id INTEGER;
+BEGIN
+    user_dept_id := get_current_user_department();
+    
+    IF (TG_OP = 'INSERT') THEN
+        INSERT INTO security_audit_log 
+        (database_user, user_department_id, table_name, action, record_id, new_data)
+        VALUES (current_user, user_dept_id, TG_TABLE_NAME, TG_OP, NEW.doc_id, row_to_json(NEW));
+        RETURN NEW;
+    ELSIF (TG_OP = 'UPDATE') THEN
+        INSERT INTO security_audit_log 
+        (database_user, user_department_id, table_name, action, record_id, old_data, new_data)
+        VALUES (current_user, user_dept_id, TG_TABLE_NAME, TG_OP, NEW.doc_id, 
+               row_to_json(OLD), row_to_json(NEW));
+        RETURN NEW;
+END IF;
+    RETURN NULL;
+END;
+$function$;

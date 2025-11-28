@@ -1,0 +1,13 @@
+<div class="teacher-banner" style="background:#fff8e1;border:1px solid #f0ad4e;padding:14px;margin-bottom:1rem;color:#000;font-size:0.95rem;">
+        <strong style="display:block;margin-bottom:0.5rem;color:#000;font-size:1rem;">Для преподавателя:</strong>
+        {% if message %}
+            <div style="color:#000;">{{ message }}</div>
+        {% else %}
+            <ul style="margin:0;padding-left:1.2rem;color:#000;">
+                <li>DB: убедитесь, что в базе применён <code>db2.sql</code> и (при необходимости) выполнен <code>scripts/create_personnel_roles.sql</code>.</li>
+                <li>Демо логины: <code>anna_hr / secure_password_anna</code>, <code>oleg_sec / secure_password_oleg</code>, <code>ivan_emp / secure_password_ivan</code>.</li>
+                <li>Ожидаемое поведение: <strong>security_officer</strong> (Oleg) не видит внутренних конфиденциальных файлов; сотрудники видят справочник и внутренние документы.</li>
+                <li>Если что-то не отображается — смотрите логи Flask и проверяйте роли/GRANTs в PostgreSQL.</li>
+            </ul>
+        {% endif %}
+</div>

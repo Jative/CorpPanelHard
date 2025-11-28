@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Принудительный сброс пароля</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Принудительный сброс пароля</h2>
+  {% set message = "Принудительный сброс пароля: только security_officer (oleg_sec) может инициировать принудительную смену пароля для пользователя. После сброса пользователь будет вынужден сменить пароль при следующем входе." %}
+  {% include '_teacher_banner.html' %}
+  {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="info-banner">
+          {% for m in messages %}
+            <div>{{ m }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    <form method="post">
+        <div class="mb-3">
+            <label for="username" class="form-label">Пользователь</label>
+            <select id="username" name="username" class="form-select">
+                <option value="">-- выберите --</option>
+                {% for p in personnel %}
+                {% set login = (p[1]|lower)|replace(' ', '_') %}
+                <option value="{{ login }}">{{ p[1] }} ({{ login }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-danger">Принудительно сбросить пароль</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Назад</a>
+    </form>
+</div>
+</body>
+</html>
